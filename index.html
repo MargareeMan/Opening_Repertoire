@@ -1,0 +1,1900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Repertoire Builder v3.0 — shoreroad.ca</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #f5f2ec;
+      --surface:   #fdfbf7;
+      --border:    #ddd8cc;
+      --text:      #1e1c18;
+      --muted:     #6b6660;
+      --accent:    #2d5a3d;
+      --accent-lt: #e8f0eb;
+      --code-bg:   #1a1e1b;
+      --code-text: #d4e8d8;
+      --code-ln:   #4a5e4f;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      line-height: 1.75;
+      min-height: 100vh;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 2.5rem 0 2rem;
+      animation: fadeDown 0.6s ease both;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    .site-label {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.6rem;
+    }
+
+    h1 {
+      font-family: 'Lora', serif;
+      font-size: clamp(1.9rem, 4vw, 2.7rem);
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--text);
+      margin-bottom: 0.75rem;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 300;
+    }
+
+    main {
+      padding: 3rem 0 5rem;
+      animation: fadeUp 0.7s 0.15s ease both;
+    }
+
+    h2 {
+      font-family: 'Lora', serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--text);
+      margin: 3rem 0 0.75rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h2:first-child { margin-top: 0; }
+
+    p {
+      margin-bottom: 1rem;
+      font-size: 0.97rem;
+      color: #3a3733;
+    }
+
+    ul, ol {
+      margin: 0.3rem 0 1rem 0;
+      padding-left: 1.4rem;
+    }
+
+    li {
+      font-size: 0.97rem;
+      color: #3a3733;
+      margin-bottom: 0.4rem;
+      padding-left: 0.2rem;
+    }
+
+    ul li::marker { color: var(--accent); }
+    ol li::marker { color: var(--accent); font-weight: 500; }
+
+    li > ul {
+      margin: 0.3rem 0 0.3rem 0;
+      padding-left: 1.2rem;
+    }
+
+    li > ul > li {
+      font-size: 0.92rem;
+      color: #5a5652;
+      margin-bottom: 0.25rem;
+    }
+
+    li > ul > li::marker { color: #a0b8a6; }
+
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82em;
+      background: var(--accent-lt);
+      color: var(--accent);
+      padding: 0.15em 0.4em;
+      border-radius: 3px;
+    }
+
+    .section-divider {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 3.5rem 0 1.5rem;
+    }
+
+    .section-divider span {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .section-divider::before,
+    .section-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .code-wrapper {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #2a3029;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.18);
+    }
+
+    .code-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #111512;
+      padding: 0.7rem 1.1rem;
+      border-bottom: 1px solid #2a3029;
+    }
+
+    .code-dots { display: flex; gap: 6px; }
+
+    .code-dots span {
+      width: 11px; height: 11px;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .dot-red   { background: #ff5f57; }
+    .dot-amber { background: #ffbd2e; }
+    .dot-green { background: #28c840; }
+
+    .code-lang {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: #5a7a5f;
+      letter-spacing: 0.08em;
+    }
+
+    .copy-btn {
+      background: none;
+      border: 1px solid #3a4e3c;
+      color: #7aad82;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      padding: 0.3rem 0.7rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .copy-btn:hover  { background: #2a3e2c; color: #a8d4ae; }
+    .copy-btn.copied { border-color: #28c840; color: #28c840; }
+
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      line-height: 1.35;
+      padding: 1.6rem 0;
+      overflow-x: auto;
+      margin: 0;
+      counter-reset: line;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    pre .line {
+      display: block;
+      padding: 0 1.4rem 0 0;
+      white-space: pre;
+    }
+
+    pre .line::before {
+      counter-increment: line;
+      content: counter(line);
+      display: inline-block;
+      width: 3.2rem;
+      text-align: right;
+      padding-right: 1.4rem;
+      color: var(--code-ln);
+      user-select: none;
+      font-size: 0.75rem;
+    }
+
+    pre .line:hover { background: rgba(255,255,255,0.03); }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+      pre { font-size: 0.74rem; }
+      pre .line::before { width: 2.4rem; padding-right: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <p class="site-label">shoreroad.ca &nbsp;&middot;&nbsp; Documentation</p>
+    <h1>Repertoire Builder v3.0 <span style="font-style:italic;font-weight:400;font-size:0.75em;color:#6b6660;">(White)</span></h1>
+    <p class="subtitle">Last updated &nbsp;&middot;&nbsp; March 2026</p>
+  </div>
+</header>
+
+<main>
+  <div class="container">
+
+    <!-- ══ SECTION 1 — Overview ══ -->
+    <h2>Overview</h2>
+    <p>
+      Repertoire Builder is a Python tool that automatically constructs a White chess opening
+      repertoire by combining data from the Lichess opening explorer (Masters database),
+      a Polyglot opening book (Hiarcs), and Stockfish engine evaluation.
+    </p>
+    <p>
+      Starting from any position, it recursively selects White&#39;s best moves using a hybrid scoring
+      model, and maps out the most likely opponent responses, exporting the result as a PGN file
+      along with edge, terminal-line, and audit CSV reports.
+    </p>
+
+
+    <!-- ══ SECTION 2 — Prerequisites ══ -->
+    <h2>Prerequisites</h2>
+    <p>Ensure the following are in place before running the script:</p>
+    <ul>
+      <li>Python 3.10 or later
+        <ul>
+          <li>Required packages: <code>chess</code>, <code>requests_cache</code></li>
+          <li>Install via: <code>pip install python-chess requests-cache</code></li>
+        </ul>
+      </li>
+      <li>Stockfish chess engine (v18 recommended)
+        <ul>
+          <li>Download from <code>stockfishchess.org</code></li>
+          <li>Update <code>STOCKFISH_PATH</code> in the CONFIG section to point to your <code>.exe</code></li>
+        </ul>
+      </li>
+      <li>Hiarcs Polyglot opening book (<code>.bin</code> file)
+        <ul>
+          <li>Update <code>POLYGLOT_BOOK_PATH</code> in the CONFIG section with the full path</li>
+        </ul>
+      </li>
+      <li>Lichess API token
+        <ul>
+          <li>Generate a token at <code>lichess.org/account/oauth/token</code></li>
+          <li>Set as an environment variable: <code>LICHESS_TOKEN=yourtoken</code></li>
+          <li>In PowerShell: <code>setx LICHESS_TOKEN "yourtoken"</code>, then restart PyCharm</li>
+        </ul>
+      </li>
+      <li>Windows OS recommended (script includes an asyncio fix for Windows ProactorEventLoop)</li>
+    </ul>
+
+
+    <!-- ══ SECTION 3 — What's New in v3.0 ══ -->
+    <h2>What&#39;s New in Version 3.0</h2>
+    <p>Compared to v2.9, this version introduces significant improvements to book integration and move scoring:</p>
+    <ul>
+      <li>Better book integration beyond fallback
+        <ul>
+          <li>The Polyglot book is no longer only consulted when Masters data is absent</li>
+          <li>Book moves can now actively compete with Masters moves for selection</li>
+        </ul>
+      </li>
+      <li>Union candidate pool for White move selection
+        <ul>
+          <li>Eligible Masters moves and curated book moves are merged into a single candidate set</li>
+          <li>All candidates are evaluated together under the same hybrid scoring model</li>
+        </ul>
+      </li>
+      <li>Hybrid White move score now combines three components
+        <ul>
+          <li>Bayesian-shrunk Masters score (weighted by <code>HYBRID_WEIGHT_MASTERS</code>)</li>
+          <li>Shallow Stockfish engine evaluation (weighted by <code>HYBRID_WEIGHT_ENGINE</code>)</li>
+          <li>Normalized Polyglot book weight (weighted by <code>HYBRID_WEIGHT_BOOK</code>)</li>
+        </ul>
+      </li>
+      <li>Edge CSV and audit CSV now include book-related columns
+        <ul>
+          <li>New fields: <code>book_prop</code>, <code>book_weight</code>, <code>in_book</code></li>
+          <li>Audit flags added: <code>book_influenced_choice</code>, <code>used_book_fallback</code>, <code>book_prop_low</code></li>
+        </ul>
+      </li>
+    </ul>
+
+
+    <!-- ══ SECTION 4 — White Move Choice in v3.0 ══ -->
+    <h2>White Move Choice in Version 3.0</h2>
+    <p>White&#39;s move at each node is selected through a six-step process:</p>
+    <ol>
+      <li>Build eligible Masters candidates
+        <ul>
+          <li>Fetch Masters explorer data for the current position</li>
+          <li>Filter moves meeting minimum game count and dynamic share thresholds</li>
+        </ul>
+      </li>
+      <li>Build curated book candidate set
+        <ul>
+          <li>Read Polyglot book entries for the current position</li>
+          <li>Include top-N moves by weight, plus any move with proportion &ge; <code>BOOK_MIN_PROP</code></li>
+        </ul>
+      </li>
+      <li>Take the union of Masters and book candidates
+        <ul>
+          <li>Moves appearing in both sources are linked; book data enriches the Masters entry</li>
+          <li>Book-only moves are included as standalone candidates</li>
+        </ul>
+      </li>
+      <li>Evaluate each candidate with shallow Stockfish
+        <ul>
+          <li>Engine depth controlled by <code>ENGINE_SCREEN_DEPTH</code> (default 12, reduced in test mode)</li>
+          <li>Results are cached by normalized position key to avoid redundant evaluations</li>
+        </ul>
+      </li>
+      <li>Compute hybrid score for each candidate
+        <ul>
+          <li><code>HYBRID_WEIGHT_MASTERS &times; masters_component</code></li>
+          <li><code>+ HYBRID_WEIGHT_ENGINE &times; engine_component</code></li>
+          <li><code>+ HYBRID_WEIGHT_BOOK &times; book_component</code></li>
+        </ul>
+      </li>
+      <li>Choose the highest-scoring candidate
+        <ul>
+          <li>Tiebreaker: prefer move with more Masters games, then higher book weight</li>
+          <li>If no hybrid candidate exists, fall back to best-weight book move</li>
+        </ul>
+      </li>
+    </ol>
+
+
+    <!-- ══ SECTION 5 — Retained Features ══ -->
+    <h2>Retained Features</h2>
+    <p>All of the following features from prior versions are unchanged in v3.0:</p>
+    <ul>
+      <li>PGN export with per-move annotations and terminal comments</li>
+      <li>Edge CSV export — one row per move in the tree, with full scoring metadata</li>
+      <li>Terminal-line CSV export — one row per leaf node, with reach probability and reason</li>
+      <li>Audit CSV export — flags unusual or low-confidence decisions for review</li>
+      <li>Normalized cache keys — positions are keyed by board FEN without redundant half-move/full-move clocks</li>
+      <li>Authenticated Lichess explorer queries with exponential backoff on rate limiting</li>
+      <li>Opponent move selection from Lichess DB using coverage-based filtering</li>
+      <li>Engine-based pruning of opponent blunders with configurable tolerance</li>
+      <li>Masters filtering with dynamic minimum move share and Bayesian score shrinkage</li>
+      <li>Terminal Stockfish evaluation annotated into PGN and CSV outputs</li>
+    </ul>
+
+
+    <!-- ══ CODE BLOCK ══ -->
+    <div class="section-divider"><span>Source Code</span></div>
+
+    <div class="code-wrapper">
+      <div class="code-toolbar">
+        <div class="code-dots">
+          <span class="dot-red"></span>
+          <span class="dot-amber"></span>
+          <span class="dot-green"></span>
+        </div>
+        <span class="code-lang">repertoire_builder_v3_0.py &nbsp;&middot;&nbsp; 1441 lines</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre id="codeBlock"><span class="line">&quot;&quot;&quot;</span>
+<span class="line">Repertoire Builder v3.0 (White)</span>
+<span class="line"></span>
+<span class="line">What&#x27;s new vs v2.9:</span>
+<span class="line">- Better book integration beyond fallback</span>
+<span class="line">- White repertoire move choice now uses a union candidate pool:</span>
+<span class="line">    * eligible Masters moves</span>
+<span class="line">    * curated book moves</span>
+<span class="line">- Hybrid White move score now combines:</span>
+<span class="line">    * Bayesian-shrunk Masters score</span>
+<span class="line">    * shallow engine evaluation</span>
+<span class="line">    * normalized book weight</span>
+<span class="line">- Book is no longer just a fallback; it can actively influence move selection</span>
+<span class="line">- Edge CSV and audit CSV now include book-related columns</span>
+<span class="line"></span>
+<span class="line">White move choice in v3.0:</span>
+<span class="line">1) Build eligible Masters candidates</span>
+<span class="line">2) Build curated book candidate set</span>
+<span class="line">3) Take union of candidate moves</span>
+<span class="line">4) Evaluate each candidate with shallow Stockfish</span>
+<span class="line">5) Compute hybrid score:</span>
+<span class="line">      HYBRID_WEIGHT_MASTERS * masters_component</span>
+<span class="line">    + HYBRID_WEIGHT_ENGINE  * engine_component</span>
+<span class="line">    + HYBRID_WEIGHT_BOOK    * book_component</span>
+<span class="line">6) Choose highest-scoring candidate</span>
+<span class="line"></span>
+<span class="line">Retained features:</span>
+<span class="line">- PGN export</span>
+<span class="line">- edge CSV export</span>
+<span class="line">- terminal-line CSV export</span>
+<span class="line">- audit CSV export</span>
+<span class="line">- normalized cache keys</span>
+<span class="line">- authenticated Lichess explorer queries</span>
+<span class="line">- opponent move selection from Lichess DB</span>
+<span class="line">- engine-based pruning of opponent blunders</span>
+<span class="line">- Masters filtering + Bayesian shrinkage</span>
+<span class="line">- terminal Stockfish eval</span>
+<span class="line">&quot;&quot;&quot;</span>
+<span class="line"></span>
+<span class="line">from __future__ import annotations</span>
+<span class="line"></span>
+<span class="line">import os</span>
+<span class="line">import sys</span>
+<span class="line">import time</span>
+<span class="line">import asyncio</span>
+<span class="line">import csv</span>
+<span class="line">from dataclasses import dataclass</span>
+<span class="line">from typing import Dict, List, Optional, Tuple</span>
+<span class="line"></span>
+<span class="line">import requests_cache</span>
+<span class="line"></span>
+<span class="line">import chess</span>
+<span class="line">import chess.pgn</span>
+<span class="line">import chess.polyglot</span>
+<span class="line">import chess.engine</span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"># ----------------------------</span>
+<span class="line"># WINDOWS ASYNCIO FIX</span>
+<span class="line"># ----------------------------</span>
+<span class="line">if sys.platform.startswith(&quot;win&quot;):</span>
+<span class="line">    asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())</span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"># ----------------------------</span>
+<span class="line"># CONFIG</span>
+<span class="line"># ----------------------------</span>
+<span class="line"></span>
+<span class="line">LICHESS_TOKEN_ENV = &quot;LICHESS_TOKEN&quot;</span>
+<span class="line"></span>
+<span class="line"># White repertoire</span>
+<span class="line">REPERTOIRE_COLOR = chess.WHITE</span>
+<span class="line"></span>
+<span class="line"># Explorer / caching</span>
+<span class="line">EXPLORER_BASE = &quot;https://explorer.lichess.ovh&quot;</span>
+<span class="line">CACHE_NAME = &quot;lichess_opening_explorer_cache&quot;</span>
+<span class="line">CACHE_EXPIRE_SECONDS = 60 * 60 * 24 * 14  # 14 days</span>
+<span class="line"></span>
+<span class="line"># Opponent reply selection (Lichess DB)</span>
+<span class="line">LICHESS_SPEED_BUCKETS = [&quot;blitz&quot;]</span>
+<span class="line">LICHESS_SPEEDS = &quot;,&quot;.join(LICHESS_SPEED_BUCKETS)</span>
+<span class="line"></span>
+<span class="line">LICHESS_RATING_BUCKETS = [1200, 1400, 1600, 1800]</span>
+<span class="line">LICHESS_RATINGS = &quot;,&quot;.join(map(str, LICHESS_RATING_BUCKETS))</span>
+<span class="line"></span>
+<span class="line">LICHESS_MIN_TOTAL_GAMES = 10</span>
+<span class="line">LICHESS_MOVES_RETURNED = 20</span>
+<span class="line">COVERAGE = 0.90</span>
+<span class="line">MIN_OPP_MOVE_PROB = 0.05</span>
+<span class="line"></span>
+<span class="line"># Repertoire reply selection (Masters)</span>
+<span class="line">MASTERS_MIN_TOTAL_GAMES = 10</span>
+<span class="line">MASTERS_MIN_MOVE_GAMES = 5</span>
+<span class="line">MASTERS_MOVES_RETURNED = 12</span>
+<span class="line"></span>
+<span class="line"># Dynamic minimum move share for Masters</span>
+<span class="line">MASTERS_MIN_MOVE_SHARE_FLOOR = 0.05</span>
+<span class="line">MASTERS_SHARE_NUMERATOR = 3.0</span>
+<span class="line"></span>
+<span class="line"># Bayesian shrinkage for Masters move selection</span>
+<span class="line">MASTERS_PRIOR_MEAN = 0.50</span>
+<span class="line">MASTERS_PRIOR_STRENGTH = 8.0</span>
+<span class="line"></span>
+<span class="line"># Hybrid scoring for White repertoire move selection</span>
+<span class="line">ENGINE_SCREEN_DEPTH = 12</span>
+<span class="line">HYBRID_WEIGHT_MASTERS = 0.50</span>
+<span class="line">HYBRID_WEIGHT_ENGINE = 0.25</span>
+<span class="line">HYBRID_WEIGHT_BOOK = 0.25</span>
+<span class="line"></span>
+<span class="line"># Book candidate inclusion</span>
+<span class="line">BOOK_TOP_N_CANDIDATES = 3</span>
+<span class="line">BOOK_MIN_PROP = 0.10</span>
+<span class="line"></span>
+<span class="line"># Opponent blunder pruning</span>
+<span class="line">OPP_BLUNDER_PRUNE_DEPTH = 10</span>
+<span class="line">OPP_BLUNDER_PRUNE_TOLERANCE_CP = 120</span>
+<span class="line"></span>
+<span class="line"># Polyglot book (Hiarcs)</span>
+<span class="line">POLYGLOT_BOOK_PATH = r&quot;C:\PATH\TO\Hiarcs15wBook.bin&quot;  # &lt;-- EDIT</span>
+<span class="line">INCLUDE_BOOK_ALTERNATIVE_IF_MASTERS_BELOW_THRESHOLD = True</span>
+<span class="line"></span>
+<span class="line"># Stockfish terminal analysis</span>
+<span class="line">STOCKFISH_PATH = r&quot;C:\PATH\TO\stockfish_18_x64_avx2.exe&quot;  # &lt;-- EDIT</span>
+<span class="line">SF_DEPTH = 30</span>
+<span class="line"></span>
+<span class="line"># Safety bound</span>
+<span class="line">MAX_PLIES = 24</span>
+<span class="line"></span>
+<span class="line"># Audit thresholds</span>
+<span class="line">AUDIT_LOW_HYBRID_SCORE = 0.52</span>
+<span class="line">AUDIT_ENGINE_DISAGREEMENT_CP = 40</span>
+<span class="line">AUDIT_LOW_LINE_REACH_PROB = 0.01</span>
+<span class="line">AUDIT_BAD_TERMINAL_CP = -50</span>
+<span class="line">AUDIT_LOW_MASTERS_PROP = 0.10</span>
+<span class="line">AUDIT_OPP_BRANCHING_WIDE = 6</span>
+<span class="line">AUDIT_MANY_PRUNED_COUNT = 3</span>
+<span class="line">AUDIT_LOW_BOOK_PROP = 0.10</span>
+<span class="line"></span>
+<span class="line"># Quick test mode</span>
+<span class="line">TEST_MODE = True</span>
+<span class="line">if TEST_MODE:</span>
+<span class="line">    MAX_PLIES = 8</span>
+<span class="line">    SF_DEPTH = 10</span>
+<span class="line">    MASTERS_MOVES_RETURNED = 8</span>
+<span class="line">    LICHESS_MOVES_RETURNED = 12</span>
+<span class="line">    ENGINE_SCREEN_DEPTH = 8</span>
+<span class="line">    OPP_BLUNDER_PRUNE_DEPTH = 8</span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"># ----------------------------</span>
+<span class="line"># DEBUG HELPERS</span>
+<span class="line"># ----------------------------</span>
+<span class="line"></span>
+<span class="line">def move_sequence_san_from(start_fen: str, board: chess.Board) -&gt; str:</span>
+<span class="line">    temp = chess.Board(start_fen)</span>
+<span class="line">    parts: List[str] = []</span>
+<span class="line"></span>
+<span class="line">    for mv in board.move_stack:</span>
+<span class="line">        if not temp.is_legal(mv):</span>
+<span class="line">            parts.append(f&quot;[illegal:{mv.uci()}]&quot;)</span>
+<span class="line">            break</span>
+<span class="line"></span>
+<span class="line">        san = temp.san(mv)</span>
+<span class="line">        if temp.turn == chess.WHITE:</span>
+<span class="line">            parts.append(f&quot;{temp.fullmove_number}.{san}&quot;)</span>
+<span class="line">        else:</span>
+<span class="line">            parts.append(san)</span>
+<span class="line"></span>
+<span class="line">        temp.push(mv)</span>
+<span class="line"></span>
+<span class="line">    return &quot; &quot;.join(parts)</span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line">def debug_position(start_fen: str, board: chess.Board, ply: int) -&gt; None:</span>
+<span class="line">    side = &quot;White&quot; if board.turn == chess.WHITE else &quot;Black&quot;</span>
+<span class="line">    line = move_sequence_san_from(start_fen, board)</span>
+<span class="line">    if not line:</span>
+<span class="line">        print(f&quot;PLY {ply:&gt;2} | {side} to move | start position (from FEN)&quot;)</span>
+<span class="line">    else:</span>
+<span class="line">        print(f&quot;PLY {ply:&gt;2} | {side} to move | {line}&quot;)</span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line">def format_cp_pretty(cp: Optional[int]) -&gt; str:</span>
+<span class="line">    if cp is None:</span>
+<span class="line">        return &quot;&quot;</span>
+<span class="line">    return f&quot;{cp} ({cp / 100.0:+.2f})&quot;</span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line">def cp_from_eval_string(eval_str: str) -&gt; Optional[int]:</span>
+<span class="line">    eval_str = eval_str.strip()</span>
+<span class="line">    if not eval_str:</span>
+<span class="line">        return None</span>
+<span class="line">    if eval_str.startswith(&quot;#&quot;):</span>
+<span class="line">        try:</span>
+<span class="line">            mate = int(eval_str[1:])</span>
+<span class="line">            return 100000 if mate &gt; 0 else -100000</span>
+<span class="line">        except ValueError:</span>
+<span class="line">            return None</span>
+<span class="line">    try:</span>
+<span class="line">        return int(round(float(eval_str) * 100))</span>
+<span class="line">    except ValueError:</span>
+<span class="line">        return None</span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"># ----------------------------</span>
+<span class="line"># DATA MODELS</span>
+<span class="line"># ----------------------------</span>
+<span class="line"></span>
+<span class="line">@dataclass</span>
+<span class="line">class MoveStat:</span>
+<span class="line">    uci: str</span>
+<span class="line">    san: str</span>
+<span class="line">    white: int</span>
+<span class="line">    draws: int</span>
+<span class="line">    black: int</span>
+<span class="line"></span>
+<span class="line">    @property</span>
+<span class="line">    def total(self) -&gt; int:</span>
+<span class="line">        return self.white + self.draws + self.black</span>
+<span class="line"></span>
+<span class="line">    def expected_score_for(self, color: chess.Color) -&gt; float:</span>
+<span class="line">        t = self.total</span>
+<span class="line">        if t &lt;= 0:</span>
+<span class="line">            return 0.5</span>
+<span class="line">        if color == chess.WHITE:</span>
+<span class="line">            return (self.white + 0.5 * self.draws) / t</span>
+<span class="line">        return (self.black + 0.5 * self.draws) / t</span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line">@dataclass</span>
+<span class="line">class ExplorerStats:</span>
+<span class="line">    total_white: int</span>
+<span class="line">    total_draws: int</span>
+<span class="line">    total_black: int</span>
+<span class="line">    moves: List[MoveStat]</span>
+<span class="line"></span>
+<span class="line">    @property</span>
+<span class="line">    def total_games(self) -&gt; int:</span>
+<span class="line">        return self.total_white + self.total_draws + self.total_black</span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line">@dataclass</span>
+<span class="line">class BookMove:</span>
+<span class="line">    move: chess.Move</span>
+<span class="line">    weight: int</span>
+<span class="line">    prop: float</span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line">@dataclass</span>
+<span class="line">class WhiteCandidate:</span>
+<span class="line">    move: chess.Move</span>
+<span class="line">    san: str</span>
+<span class="line">    in_masters: bool</span>
+<span class="line">    in_book: bool</span>
+<span class="line">    masters_move: Optional[MoveStat]</span>
+<span class="line">    book_weight: Optional[int]</span>
+<span class="line">    book_prop: Optional[float]</span>
+<span class="line">    masters_component: float</span>
+<span class="line">    engine_cp: int</span>
+<span class="line">    engine_component: float</span>
+<span class="line">    book_component: float</span>
+<span class="line">    hybrid_score: float</span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"># ----------------------------</span>
+<span class="line"># CACHE KEY HELPER</span>
+<span class="line"># ----------------------------</span>
+<span class="line"></span>
+<span class="line">def normalized_position_key(board: chess.Board) -&gt; str:</span>
+<span class="line">    board_part = board.board_fen()</span>
+<span class="line">    turn_part = &quot;w&quot; if board.turn == chess.WHITE else &quot;b&quot;</span>
+<span class="line">    castling_part = board.castling_xfen()</span>
+<span class="line">    ep_part = &quot;-&quot; if board.ep_square is None else chess.square_name(board.ep_square)</span>
+<span class="line">    return f&quot;{board_part} {turn_part} {castling_part} {ep_part}&quot;</span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"># ----------------------------</span>
+<span class="line"># LICHESS OPENING EXPLORER CLIENT</span>
+<span class="line"># ----------------------------</span>
+<span class="line"></span>
+<span class="line">class OpeningExplorerClient:</span>
+<span class="line">    def __init__(self, token: str):</span>
+<span class="line">        self.session = requests_cache.CachedSession(</span>
+<span class="line">            cache_name=CACHE_NAME,</span>
+<span class="line">            backend=&quot;sqlite&quot;,</span>
+<span class="line">            expire_after=CACHE_EXPIRE_SECONDS,</span>
+<span class="line">        )</span>
+<span class="line">        self.session.headers.update({</span>
+<span class="line">            &quot;Authorization&quot;: f&quot;Bearer {token}&quot;,</span>
+<span class="line">            &quot;Accept&quot;: &quot;application/json&quot;,</span>
+<span class="line">            &quot;User-Agent&quot;: &quot;repertoire-builder/0.30 (local script)&quot;</span>
+<span class="line">        })</span>
+<span class="line"></span>
+<span class="line">    def _get_json_with_backoff(self, url: str, params: Dict[str, str]) -&gt; Dict:</span>
+<span class="line">        delay = 1.0</span>
+<span class="line">        for _ in range(10):</span>
+<span class="line">            r = self.session.get(url, params=params, timeout=30)</span>
+<span class="line"></span>
+<span class="line">            if r.status_code == 200:</span>
+<span class="line">                return r.json()</span>
+<span class="line"></span>
+<span class="line">            if r.status_code == 429:</span>
+<span class="line">                time.sleep(delay)</span>
+<span class="line">                delay = min(delay * 2, 60.0)</span>
+<span class="line">                continue</span>
+<span class="line"></span>
+<span class="line">            raise RuntimeError(f&quot;Explorer request failed: {r.status_code} {r.text[:200]}&quot;)</span>
+<span class="line"></span>
+<span class="line">        raise RuntimeError(&quot;Explorer repeatedly rate-limited (HTTP 429).&quot;)</span>
+<span class="line"></span>
+<span class="line">    def lichess(</span>
+<span class="line">        self,</span>
+<span class="line">        fen: str,</span>
+<span class="line">        moves: int = LICHESS_MOVES_RETURNED,</span>
+<span class="line">        speeds: str = LICHESS_SPEEDS,</span>
+<span class="line">        ratings: str = LICHESS_RATINGS</span>
+<span class="line">    ) -&gt; ExplorerStats:</span>
+<span class="line">        url = f&quot;{EXPLORER_BASE}/lichess&quot;</span>
+<span class="line">        params = {</span>
+<span class="line">            &quot;variant&quot;: &quot;standard&quot;,</span>
+<span class="line">            &quot;fen&quot;: fen,</span>
+<span class="line">            &quot;moves&quot;: str(moves),</span>
+<span class="line">            &quot;speeds&quot;: speeds,</span>
+<span class="line">            &quot;ratings&quot;: ratings,</span>
+<span class="line">        }</span>
+<span class="line">        data = self._get_json_with_backoff(url, params)</span>
+<span class="line">        return self._parse(data)</span>
+<span class="line"></span>
+<span class="line">    def masters(self, fen: str, moves: int = MASTERS_MOVES_RETURNED) -&gt; ExplorerStats:</span>
+<span class="line">        url = f&quot;{EXPLORER_BASE}/masters&quot;</span>
+<span class="line">        params = {</span>
+<span class="line">            &quot;fen&quot;: fen,</span>
+<span class="line">            &quot;moves&quot;: str(moves),</span>
+<span class="line">        }</span>
+<span class="line">        data = self._get_json_with_backoff(url, params)</span>
+<span class="line">        return self._parse(data)</span>
+<span class="line"></span>
+<span class="line">    @staticmethod</span>
+<span class="line">    def _parse(data: Dict) -&gt; ExplorerStats:</span>
+<span class="line">        total_white = int(data.get(&quot;white&quot;, 0))</span>
+<span class="line">        total_draws = int(data.get(&quot;draws&quot;, 0))</span>
+<span class="line">        total_black = int(data.get(&quot;black&quot;, 0))</span>
+<span class="line"></span>
+<span class="line">        moves: List[MoveStat] = []</span>
+<span class="line">        for m in data.get(&quot;moves&quot;, []):</span>
+<span class="line">            moves.append(MoveStat(</span>
+<span class="line">                uci=m[&quot;uci&quot;],</span>
+<span class="line">                san=m.get(&quot;san&quot;, m[&quot;uci&quot;]),</span>
+<span class="line">                white=int(m.get(&quot;white&quot;, 0)),</span>
+<span class="line">                draws=int(m.get(&quot;draws&quot;, 0)),</span>
+<span class="line">                black=int(m.get(&quot;black&quot;, 0)),</span>
+<span class="line">            ))</span>
+<span class="line"></span>
+<span class="line">        moves.sort(key=lambda x: x.total, reverse=True)</span>
+<span class="line">        return ExplorerStats(total_white, total_draws, total_black, moves)</span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"># ----------------------------</span>
+<span class="line"># POLYGLOT BOOK</span>
+<span class="line"># ----------------------------</span>
+<span class="line"></span>
+<span class="line">class PolyglotBook:</span>
+<span class="line">    def __init__(self, path: str):</span>
+<span class="line">        self.path = path</span>
+<span class="line"></span>
+<span class="line">    def entries(self, board: chess.Board):</span>
+<span class="line">        with chess.polyglot.open_reader(self.path) as reader:</span>
+<span class="line">            return list(reader.find_all(board))</span>
+<span class="line"></span>
+<span class="line">    def best_weight_move(self, board: chess.Board) -&gt; Optional[chess.Move]:</span>
+<span class="line">        entries = self.entries(board)</span>
+<span class="line">        if not entries:</span>
+<span class="line">            return None</span>
+<span class="line">        entries.sort(key=lambda e: e.weight, reverse=True)</span>
+<span class="line">        return entries[0].move</span>
+<span class="line"></span>
+<span class="line">    def candidate_moves(self, board: chess.Board) -&gt; List[BookMove]:</span>
+<span class="line">        entries = self.entries(board)</span>
+<span class="line">        if not entries:</span>
+<span class="line">            return []</span>
+<span class="line"></span>
+<span class="line">        entries.sort(key=lambda e: e.weight, reverse=True)</span>
+<span class="line">        total_weight = sum(e.weight for e in entries)</span>
+<span class="line">        if total_weight &lt;= 0:</span>
+<span class="line">            return []</span>
+<span class="line"></span>
+<span class="line">        result: List[BookMove] = []</span>
+<span class="line">        for i, e in enumerate(entries):</span>
+<span class="line">            prop = e.weight / total_weight</span>
+<span class="line">            if i &lt; BOOK_TOP_N_CANDIDATES or prop &gt;= BOOK_MIN_PROP:</span>
+<span class="line">                result.append(BookMove(move=e.move, weight=e.weight, prop=prop))</span>
+<span class="line"></span>
+<span class="line">        return result</span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"># ----------------------------</span>
+<span class="line"># STOCKFISH</span>
+<span class="line"># ----------------------------</span>
+<span class="line"></span>
+<span class="line">class Stockfish:</span>
+<span class="line">    def __init__(self, engine_path: str, depth: int):</span>
+<span class="line">        self.engine: chess.engine.SimpleEngine = chess.engine.SimpleEngine.popen_uci(engine_path)</span>
+<span class="line">        self.depth = depth</span>
+<span class="line"></span>
+<span class="line">    def _engine_analyse(self, board: chess.Board, limit: chess.engine.Limit) -&gt; Dict:</span>
+<span class="line">        if hasattr(self.engine, &quot;analyse&quot;):</span>
+<span class="line">            return self.engine.analyse(board, limit)  # type: ignore[attr-defined]</span>
+<span class="line">        return self.engine.analyze(board, limit)      # type: ignore[attr-defined]</span>
+<span class="line"></span>
+<span class="line">    def eval_pov_side_to_move(self, board: chess.Board) -&gt; str:</span>
+<span class="line">        limit = chess.engine.Limit(depth=self.depth)</span>
+<span class="line">        info = self._engine_analyse(board, limit)</span>
+<span class="line">        score = info[&quot;score&quot;].pov(board.turn)</span>
+<span class="line">        if score.is_mate():</span>
+<span class="line">            return f&quot;#{score.mate()}&quot;</span>
+<span class="line">        cp = score.score(mate_score=100000)</span>
+<span class="line">        return f&quot;{cp / 100.0:+.2f}&quot;</span>
+<span class="line"></span>
+<span class="line">    def eval_cp_for_white(self, board: chess.Board, depth: int) -&gt; int:</span>
+<span class="line">        limit = chess.engine.Limit(depth=depth)</span>
+<span class="line">        info = self._engine_analyse(board, limit)</span>
+<span class="line">        score = info[&quot;score&quot;].white()</span>
+<span class="line"></span>
+<span class="line">        if score.is_mate():</span>
+<span class="line">            mate = score.mate()</span>
+<span class="line">            if mate is None:</span>
+<span class="line">                return 0</span>
+<span class="line">            return 100000 if mate &gt; 0 else -100000</span>
+<span class="line"></span>
+<span class="line">        cp = score.score(mate_score=100000)</span>
+<span class="line">        return 0 if cp is None else cp</span>
+<span class="line"></span>
+<span class="line">    def close(self):</span>
+<span class="line">        self.engine.quit()</span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"># ----------------------------</span>
+<span class="line"># CORE HELPERS</span>
+<span class="line"># ----------------------------</span>
+<span class="line"></span>
+<span class="line">def required_masters_move_share(total_games: int) -&gt; float:</span>
+<span class="line">    if total_games &lt;= 0:</span>
+<span class="line">        return 1.0</span>
+<span class="line">    return max(MASTERS_MIN_MOVE_SHARE_FLOOR, MASTERS_SHARE_NUMERATOR / total_games)</span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line">def shrunk_expected_score(</span>
+<span class="line">    move_stat: MoveStat,</span>
+<span class="line">    color: chess.Color,</span>
+<span class="line">    prior_mean: float,</span>
+<span class="line">    prior_strength: float</span>
+<span class="line">) -&gt; float:</span>
+<span class="line">    n = move_stat.total</span>
+<span class="line">    if n &lt;= 0:</span>
+<span class="line">        return prior_mean</span>
+<span class="line"></span>
+<span class="line">    if color == chess.WHITE:</span>
+<span class="line">        score_points = move_stat.white + 0.5 * move_stat.draws</span>
+<span class="line">    else:</span>
+<span class="line">        score_points = move_stat.black + 0.5 * move_stat.draws</span>
+<span class="line"></span>
+<span class="line">    return (score_points + prior_strength * prior_mean) / (n + prior_strength)</span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line">def normalize_engine_cp(cp: int) -&gt; float:</span>
+<span class="line">    x = 0.5 + (cp / 200.0)</span>
+<span class="line">    return max(0.0, min(1.0, x))</span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line">def select_opponent_moves_covering(</span>
+<span class="line">    stats: ExplorerStats,</span>
+<span class="line">    coverage: float,</span>
+<span class="line">    min_prob: float</span>
+<span class="line">) -&gt; List[MoveStat]:</span>
+<span class="line">    total = stats.total_games</span>
+<span class="line">    if total &lt;= 0:</span>
+<span class="line">        return []</span>
+<span class="line"></span>
+<span class="line">    preferred: List[MoveStat] = []</span>
+<span class="line">    reserve: List[MoveStat] = []</span>
+<span class="line"></span>
+<span class="line">    for m in stats.moves:</span>
+<span class="line">        p = m.total / total</span>
+<span class="line">        if p &gt;= min_prob:</span>
+<span class="line">            preferred.append(m)</span>
+<span class="line">        else:</span>
+<span class="line">            reserve.append(m)</span>
+<span class="line"></span>
+<span class="line">    picked: List[MoveStat] = preferred[:]</span>
+<span class="line">    cum = sum(m.total / total for m in picked)</span>
+<span class="line"></span>
+<span class="line">    if cum &gt;= coverage:</span>
+<span class="line">        return picked</span>
+<span class="line"></span>
+<span class="line">    for m in reserve:</span>
+<span class="line">        picked.append(m)</span>
+<span class="line">        cum += m.total / total</span>
+<span class="line">        if cum &gt;= coverage:</span>
+<span class="line">            break</span>
+<span class="line"></span>
+<span class="line">    return picked</span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line">def eligible_masters_moves(</span>
+<span class="line">    stats: ExplorerStats,</span>
+<span class="line">    min_move_games: int</span>
+<span class="line">) -&gt; List[MoveStat]:</span>
+<span class="line">    total = stats.total_games</span>
+<span class="line">    if total &lt;= 0:</span>
+<span class="line">        return []</span>
+<span class="line"></span>
+<span class="line">    min_share = required_masters_move_share(total)</span>
+<span class="line"></span>
+<span class="line">    return [</span>
+<span class="line">        m for m in stats.moves</span>
+<span class="line">        if m.total &gt;= min_move_games and (m.total / total) &gt;= min_share</span>
+<span class="line">    ]</span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line">def build_white_candidate_pool(</span>
+<span class="line">    board: chess.Board,</span>
+<span class="line">    masters_stats: ExplorerStats,</span>
+<span class="line">    book_moves: List[BookMove],</span>
+<span class="line">) -&gt; Dict[str, Tuple[Optional[MoveStat], Optional[BookMove]]]:</span>
+<span class="line">    pool: Dict[str, Tuple[Optional[MoveStat], Optional[BookMove]]] = {}</span>
+<span class="line"></span>
+<span class="line">    for m in eligible_masters_moves(masters_stats, MASTERS_MIN_MOVE_GAMES):</span>
+<span class="line">        pool[m.uci] = (m, None)</span>
+<span class="line"></span>
+<span class="line">    for b in book_moves:</span>
+<span class="line">        uci = b.move.uci()</span>
+<span class="line">        if uci in pool:</span>
+<span class="line">            masters_m, _ = pool[uci]</span>
+<span class="line">            pool[uci] = (masters_m, b)</span>
+<span class="line">        else:</span>
+<span class="line">            pool[uci] = (None, b)</span>
+<span class="line"></span>
+<span class="line">    return pool</span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line">def choose_best_white_move_with_book_hybrid(</span>
+<span class="line">    board: chess.Board,</span>
+<span class="line">    masters_stats: ExplorerStats,</span>
+<span class="line">    book_moves: List[BookMove],</span>
+<span class="line">    rep_color: chess.Color,</span>
+<span class="line">    sf: Stockfish,</span>
+<span class="line">    engine_depth: int,</span>
+<span class="line">    engine_cache: Dict[Tuple[str, str, int], int],</span>
+<span class="line">) -&gt; Tuple[Optional[WhiteCandidate], int]:</span>
+<span class="line">    pool = build_white_candidate_pool(board, masters_stats, book_moves)</span>
+<span class="line">    if not pool:</span>
+<span class="line">        return None, 0</span>
+<span class="line"></span>
+<span class="line">    candidates: List[WhiteCandidate] = []</span>
+<span class="line"></span>
+<span class="line">    for uci, (masters_m, book_m) in pool.items():</span>
+<span class="line">        mv = chess.Move.from_uci(uci)</span>
+<span class="line">        if not board.is_legal(mv):</span>
+<span class="line">            continue</span>
+<span class="line"></span>
+<span class="line">        b2 = board.copy()</span>
+<span class="line">        b2.push(mv)</span>
+<span class="line">        key = (normalized_position_key(b2), uci, engine_depth)</span>
+<span class="line"></span>
+<span class="line">        if key not in engine_cache:</span>
+<span class="line">            engine_cache[key] = sf.eval_cp_for_white(b2, depth=engine_depth)</span>
+<span class="line"></span>
+<span class="line">        engine_cp = engine_cache[key]</span>
+<span class="line">        engine_component = normalize_engine_cp(engine_cp)</span>
+<span class="line"></span>
+<span class="line">        if masters_m is not None:</span>
+<span class="line">            masters_component = shrunk_expected_score(</span>
+<span class="line">                masters_m, rep_color, MASTERS_PRIOR_MEAN, MASTERS_PRIOR_STRENGTH</span>
+<span class="line">            )</span>
+<span class="line">        else:</span>
+<span class="line">            masters_component = MASTERS_PRIOR_MEAN</span>
+<span class="line"></span>
+<span class="line">        if book_m is not None:</span>
+<span class="line">            book_component = book_m.prop</span>
+<span class="line">            book_weight = book_m.weight</span>
+<span class="line">            book_prop = book_m.prop</span>
+<span class="line">        else:</span>
+<span class="line">            book_component = 0.0</span>
+<span class="line">            book_weight = None</span>
+<span class="line">            book_prop = None</span>
+<span class="line"></span>
+<span class="line">        hybrid_score = (</span>
+<span class="line">            HYBRID_WEIGHT_MASTERS * masters_component</span>
+<span class="line">            + HYBRID_WEIGHT_ENGINE * engine_component</span>
+<span class="line">            + HYBRID_WEIGHT_BOOK * book_component</span>
+<span class="line">        )</span>
+<span class="line"></span>
+<span class="line">        candidates.append(WhiteCandidate(</span>
+<span class="line">            move=mv,</span>
+<span class="line">            san=board.san(mv),</span>
+<span class="line">            in_masters=(masters_m is not None),</span>
+<span class="line">            in_book=(book_m is not None),</span>
+<span class="line">            masters_move=masters_m,</span>
+<span class="line">            book_weight=book_weight,</span>
+<span class="line">            book_prop=book_prop,</span>
+<span class="line">            masters_component=masters_component,</span>
+<span class="line">            engine_cp=engine_cp,</span>
+<span class="line">            engine_component=engine_component,</span>
+<span class="line">            book_component=book_component,</span>
+<span class="line">            hybrid_score=hybrid_score,</span>
+<span class="line">        ))</span>
+<span class="line"></span>
+<span class="line">    if not candidates:</span>
+<span class="line">        return None, 0</span>
+<span class="line"></span>
+<span class="line">    chosen = max(</span>
+<span class="line">        candidates,</span>
+<span class="line">        key=lambda c: (</span>
+<span class="line">            c.hybrid_score,</span>
+<span class="line">            c.masters_move.total if c.masters_move is not None else -1,</span>
+<span class="line">            c.book_weight if c.book_weight is not None else -1</span>
+<span class="line">        )</span>
+<span class="line">    )</span>
+<span class="line"></span>
+<span class="line">    return chosen, len(candidates)</span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line">def prune_opponent_blunders(</span>
+<span class="line">    board: chess.Board,</span>
+<span class="line">    candidate_moves: List[MoveStat],</span>
+<span class="line">    sf: Stockfish,</span>
+<span class="line">    depth: int,</span>
+<span class="line">    tolerance_cp: int,</span>
+<span class="line">    engine_cache: Dict[Tuple[str, str, int], int],</span>
+<span class="line">) -&gt; Tuple[List[Tuple[MoveStat, int]], Optional[int], int]:</span>
+<span class="line">    if not candidate_moves:</span>
+<span class="line">        return [], None, 0</span>
+<span class="line"></span>
+<span class="line">    scored: List[Tuple[MoveStat, int]] = []</span>
+<span class="line"></span>
+<span class="line">    for m in candidate_moves:</span>
+<span class="line">        mv = chess.Move.from_uci(m.uci)</span>
+<span class="line">        if not board.is_legal(mv):</span>
+<span class="line">            continue</span>
+<span class="line"></span>
+<span class="line">        b2 = board.copy()</span>
+<span class="line">        b2.push(mv)</span>
+<span class="line">        key = (normalized_position_key(b2), m.uci, depth)</span>
+<span class="line"></span>
+<span class="line">        if key not in engine_cache:</span>
+<span class="line">            engine_cache[key] = sf.eval_cp_for_white(b2, depth=depth)</span>
+<span class="line"></span>
+<span class="line">        cp = engine_cache[key]</span>
+<span class="line">        scored.append((m, cp))</span>
+<span class="line"></span>
+<span class="line">    if not scored:</span>
+<span class="line">        return [], None, 0</span>
+<span class="line"></span>
+<span class="line">    best_black_cp = min(cp for _, cp in scored)</span>
+<span class="line">    cutoff = best_black_cp + tolerance_cp</span>
+<span class="line"></span>
+<span class="line">    kept = [(m, cp) for (m, cp) in scored if cp &lt;= cutoff]</span>
+<span class="line">    n_pruned = len(scored) - len(kept)</span>
+<span class="line"></span>
+<span class="line">    if not kept:</span>
+<span class="line">        best_pair = min(scored, key=lambda item: item[1])</span>
+<span class="line">        kept = [best_pair]</span>
+<span class="line">        n_pruned = len(scored) - 1</span>
+<span class="line"></span>
+<span class="line">    return kept, best_black_cp, n_pruned</span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"># ----------------------------</span>
+<span class="line"># CSV EXPORT HELPERS</span>
+<span class="line"># ----------------------------</span>
+<span class="line"></span>
+<span class="line">EDGE_FIELDNAMES = [</span>
+<span class="line">    &quot;start_fen&quot;,</span>
+<span class="line">    &quot;ply&quot;,</span>
+<span class="line">    &quot;side_to_move&quot;,</span>
+<span class="line">    &quot;parent_fen&quot;,</span>
+<span class="line">    &quot;move_uci&quot;,</span>
+<span class="line">    &quot;move_san&quot;,</span>
+<span class="line">    &quot;child_fen&quot;,</span>
+<span class="line">    &quot;source&quot;,</span>
+<span class="line">    &quot;move_role&quot;,</span>
+<span class="line">    &quot;move_prop&quot;,</span>
+<span class="line">    &quot;masters_prop&quot;,</span>
+<span class="line">    &quot;masters_min_prop&quot;,</span>
+<span class="line">    &quot;shrunk_score&quot;,</span>
+<span class="line">    &quot;raw_score&quot;,</span>
+<span class="line">    &quot;book_prop&quot;,</span>
+<span class="line">    &quot;book_weight&quot;,</span>
+<span class="line">    &quot;in_masters&quot;,</span>
+<span class="line">    &quot;in_book&quot;,</span>
+<span class="line">    &quot;engine_cp&quot;,</span>
+<span class="line">    &quot;best_engine_cp&quot;,</span>
+<span class="line">    &quot;hybrid_score&quot;,</span>
+<span class="line">    &quot;screened_candidates&quot;,</span>
+<span class="line">    &quot;terminal&quot;,</span>
+<span class="line">    &quot;terminal_reason&quot;,</span>
+<span class="line">    &quot;terminal_eval&quot;,</span>
+<span class="line">]</span>
+<span class="line"></span>
+<span class="line">LINE_FIELDNAMES = [</span>
+<span class="line">    &quot;start_fen&quot;,</span>
+<span class="line">    &quot;terminal_ply&quot;,</span>
+<span class="line">    &quot;line_san&quot;,</span>
+<span class="line">    &quot;terminal_fen&quot;,</span>
+<span class="line">    &quot;reach_prob&quot;,</span>
+<span class="line">    &quot;terminal_reason&quot;,</span>
+<span class="line">    &quot;terminal_eval&quot;,</span>
+<span class="line">    &quot;used_book&quot;,</span>
+<span class="line">    &quot;used_book_alt&quot;,</span>
+<span class="line">]</span>
+<span class="line"></span>
+<span class="line">AUDIT_FIELDNAMES = [</span>
+<span class="line">    &quot;audit_type&quot;,</span>
+<span class="line">    &quot;start_fen&quot;,</span>
+<span class="line">    &quot;ply&quot;,</span>
+<span class="line">    &quot;line_san&quot;,</span>
+<span class="line">    &quot;node_fen&quot;,</span>
+<span class="line">    &quot;chosen_move&quot;,</span>
+<span class="line">    &quot;source&quot;,</span>
+<span class="line">    &quot;reach_prob&quot;,</span>
+<span class="line">    &quot;masters_total_games&quot;,</span>
+<span class="line">    &quot;masters_prop&quot;,</span>
+<span class="line">    &quot;masters_min_prop&quot;,</span>
+<span class="line">    &quot;shrunk_score&quot;,</span>
+<span class="line">    &quot;raw_score&quot;,</span>
+<span class="line">    &quot;book_prop&quot;,</span>
+<span class="line">    &quot;book_weight&quot;,</span>
+<span class="line">    &quot;in_masters&quot;,</span>
+<span class="line">    &quot;in_book&quot;,</span>
+<span class="line">    &quot;engine_cp&quot;,</span>
+<span class="line">    &quot;best_engine_cp&quot;,</span>
+<span class="line">    &quot;hybrid_score&quot;,</span>
+<span class="line">    &quot;screened_candidates&quot;,</span>
+<span class="line">    &quot;opponent_candidates&quot;,</span>
+<span class="line">    &quot;opponent_kept&quot;,</span>
+<span class="line">    &quot;opponent_pruned&quot;,</span>
+<span class="line">    &quot;candidate_pool_size&quot;,</span>
+<span class="line">    &quot;terminal_reason&quot;,</span>
+<span class="line">    &quot;terminal_eval&quot;,</span>
+<span class="line">    &quot;audit_flags&quot;,</span>
+<span class="line">    &quot;audit_notes&quot;,</span>
+<span class="line">]</span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line">def write_rows_to_csv(rows: List[Dict], csv_path: str, fieldnames: List[str]) -&gt; None:</span>
+<span class="line">    with open(csv_path, &quot;w&quot;, newline=&quot;&quot;, encoding=&quot;utf-8&quot;) as f:</span>
+<span class="line">        writer = csv.DictWriter(f, fieldnames=fieldnames)</span>
+<span class="line">        writer.writeheader()</span>
+<span class="line">        for row in rows:</span>
+<span class="line">            writer.writerow(row)</span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"># ----------------------------</span>
+<span class="line"># MAIN TREE BUILDER</span>
+<span class="line"># ----------------------------</span>
+<span class="line"></span>
+<span class="line">def build_repertoire_pgn(</span>
+<span class="line">    start_fen: str,</span>
+<span class="line">    explorer: OpeningExplorerClient,</span>
+<span class="line">    book: PolyglotBook,</span>
+<span class="line">    sf: Stockfish,</span>
+<span class="line">) -&gt; tuple[chess.pgn.Game, List[Dict], List[Dict], List[Dict]]:</span>
+<span class="line"></span>
+<span class="line">    start_board = chess.Board(start_fen)</span>
+<span class="line"></span>
+<span class="line">    game = chess.pgn.Game()</span>
+<span class="line">    game.setup(start_board)</span>
+<span class="line"></span>
+<span class="line">    game.headers[&quot;Event&quot;] = &quot;White repertoire (Lichess DB + Masters + Polyglot + Stockfish)&quot;</span>
+<span class="line">    game.headers[&quot;FEN&quot;] = start_fen</span>
+<span class="line">    game.headers[&quot;Repertoire&quot;] = &quot;White&quot;</span>
+<span class="line">    game.headers[&quot;LichessSpeeds&quot;] = LICHESS_SPEEDS</span>
+<span class="line">    game.headers[&quot;LichessRatings&quot;] = LICHESS_RATINGS</span>
+<span class="line">    game.headers[&quot;Coverage&quot;] = str(COVERAGE)</span>
+<span class="line">    game.headers[&quot;MinOppMoveProb&quot;] = str(MIN_OPP_MOVE_PROB)</span>
+<span class="line">    game.headers[&quot;OppPruneDepth&quot;] = str(OPP_BLUNDER_PRUNE_DEPTH)</span>
+<span class="line">    game.headers[&quot;OppPruneToleranceCp&quot;] = str(OPP_BLUNDER_PRUNE_TOLERANCE_CP)</span>
+<span class="line">    game.headers[&quot;SFDepth&quot;] = str(SF_DEPTH)</span>
+<span class="line">    game.headers[&quot;EngineHybridDepth&quot;] = str(ENGINE_SCREEN_DEPTH)</span>
+<span class="line">    game.headers[&quot;HybridWeightMasters&quot;] = str(HYBRID_WEIGHT_MASTERS)</span>
+<span class="line">    game.headers[&quot;HybridWeightEngine&quot;] = str(HYBRID_WEIGHT_ENGINE)</span>
+<span class="line">    game.headers[&quot;HybridWeightBook&quot;] = str(HYBRID_WEIGHT_BOOK)</span>
+<span class="line">    game.headers[&quot;BookTopN&quot;] = str(BOOK_TOP_N_CANDIDATES)</span>
+<span class="line">    game.headers[&quot;BookMinProp&quot;] = str(BOOK_MIN_PROP)</span>
+<span class="line">    game.headers[&quot;TestMode&quot;] = str(TEST_MODE)</span>
+<span class="line">    game.headers[&quot;MastersMinTotal&quot;] = str(MASTERS_MIN_TOTAL_GAMES)</span>
+<span class="line">    game.headers[&quot;MastersMinMove&quot;] = str(MASTERS_MIN_MOVE_GAMES)</span>
+<span class="line">    game.headers[&quot;MastersMinMoveShareFloor&quot;] = str(MASTERS_MIN_MOVE_SHARE_FLOOR)</span>
+<span class="line">    game.headers[&quot;MastersShareNumerator&quot;] = str(MASTERS_SHARE_NUMERATOR)</span>
+<span class="line">    game.headers[&quot;MastersPriorMean&quot;] = str(MASTERS_PRIOR_MEAN)</span>
+<span class="line">    game.headers[&quot;MastersPriorStrength&quot;] = str(MASTERS_PRIOR_STRENGTH)</span>
+<span class="line"></span>
+<span class="line">    lichess_cache: Dict[str, ExplorerStats] = {}</span>
+<span class="line">    masters_cache: Dict[str, ExplorerStats] = {}</span>
+<span class="line">    eval_cache: Dict[str, str] = {}</span>
+<span class="line">    engine_cache: Dict[Tuple[str, str, int], int] = {}</span>
+<span class="line"></span>
+<span class="line">    edge_rows: List[Dict] = []</span>
+<span class="line">    line_rows: List[Dict] = []</span>
+<span class="line">    audit_rows: List[Dict] = []</span>
+<span class="line"></span>
+<span class="line">    def get_lichess_stats(board: chess.Board) -&gt; ExplorerStats:</span>
+<span class="line">        key = normalized_position_key(board)</span>
+<span class="line">        if key not in lichess_cache:</span>
+<span class="line">            lichess_cache[key] = explorer.lichess(board.fen(), moves=LICHESS_MOVES_RETURNED)</span>
+<span class="line">        return lichess_cache[key]</span>
+<span class="line"></span>
+<span class="line">    def get_masters_stats(board: chess.Board) -&gt; ExplorerStats:</span>
+<span class="line">        key = normalized_position_key(board)</span>
+<span class="line">        if key not in masters_cache:</span>
+<span class="line">            masters_cache[key] = explorer.masters(board.fen(), moves=MASTERS_MOVES_RETURNED)</span>
+<span class="line">        return masters_cache[key]</span>
+<span class="line"></span>
+<span class="line">    def get_eval(board: chess.Board) -&gt; str:</span>
+<span class="line">        key = normalized_position_key(board)</span>
+<span class="line">        if key not in eval_cache:</span>
+<span class="line">            eval_cache[key] = sf.eval_pov_side_to_move(board)</span>
+<span class="line">        return eval_cache[key]</span>
+<span class="line"></span>
+<span class="line">    def add_audit_row(</span>
+<span class="line">        *,</span>
+<span class="line">        audit_type: str,</span>
+<span class="line">        board: chess.Board,</span>
+<span class="line">        ply: int,</span>
+<span class="line">        line_san: str,</span>
+<span class="line">        chosen_move: str = &quot;&quot;,</span>
+<span class="line">        source: str = &quot;&quot;,</span>
+<span class="line">        reach_prob: Optional[float] = None,</span>
+<span class="line">        masters_total_games: Optional[int] = None,</span>
+<span class="line">        masters_prop: Optional[float] = None,</span>
+<span class="line">        masters_min_prop: Optional[float] = None,</span>
+<span class="line">        shrunk_score: Optional[float] = None,</span>
+<span class="line">        raw_score: Optional[float] = None,</span>
+<span class="line">        book_prop: Optional[float] = None,</span>
+<span class="line">        book_weight: Optional[int] = None,</span>
+<span class="line">        in_masters: Optional[bool] = None,</span>
+<span class="line">        in_book: Optional[bool] = None,</span>
+<span class="line">        engine_cp: Optional[int] = None,</span>
+<span class="line">        best_engine_cp: Optional[int] = None,</span>
+<span class="line">        hybrid_score: Optional[float] = None,</span>
+<span class="line">        screened_candidates: Optional[int] = None,</span>
+<span class="line">        opponent_candidates: Optional[int] = None,</span>
+<span class="line">        opponent_kept: Optional[int] = None,</span>
+<span class="line">        opponent_pruned: Optional[int] = None,</span>
+<span class="line">        candidate_pool_size: Optional[int] = None,</span>
+<span class="line">        terminal_reason: str = &quot;&quot;,</span>
+<span class="line">        terminal_eval: str = &quot;&quot;,</span>
+<span class="line">        flags: Optional[List[str]] = None,</span>
+<span class="line">        notes: Optional[List[str]] = None,</span>
+<span class="line">    ) -&gt; None:</span>
+<span class="line">        audit_rows.append({</span>
+<span class="line">            &quot;audit_type&quot;: audit_type,</span>
+<span class="line">            &quot;start_fen&quot;: start_fen,</span>
+<span class="line">            &quot;ply&quot;: ply,</span>
+<span class="line">            &quot;line_san&quot;: line_san,</span>
+<span class="line">            &quot;node_fen&quot;: board.fen(),</span>
+<span class="line">            &quot;chosen_move&quot;: chosen_move,</span>
+<span class="line">            &quot;source&quot;: source,</span>
+<span class="line">            &quot;reach_prob&quot;: round(reach_prob, 8) if reach_prob is not None else &quot;&quot;,</span>
+<span class="line">            &quot;masters_total_games&quot;: masters_total_games if masters_total_games is not None else &quot;&quot;,</span>
+<span class="line">            &quot;masters_prop&quot;: round(masters_prop, 6) if masters_prop is not None else &quot;&quot;,</span>
+<span class="line">            &quot;masters_min_prop&quot;: round(masters_min_prop, 6) if masters_min_prop is not None else &quot;&quot;,</span>
+<span class="line">            &quot;shrunk_score&quot;: round(shrunk_score, 6) if shrunk_score is not None else &quot;&quot;,</span>
+<span class="line">            &quot;raw_score&quot;: round(raw_score, 6) if raw_score is not None else &quot;&quot;,</span>
+<span class="line">            &quot;book_prop&quot;: round(book_prop, 6) if book_prop is not None else &quot;&quot;,</span>
+<span class="line">            &quot;book_weight&quot;: book_weight if book_weight is not None else &quot;&quot;,</span>
+<span class="line">            &quot;in_masters&quot;: in_masters if in_masters is not None else &quot;&quot;,</span>
+<span class="line">            &quot;in_book&quot;: in_book if in_book is not None else &quot;&quot;,</span>
+<span class="line">            &quot;engine_cp&quot;: engine_cp if engine_cp is not None else &quot;&quot;,</span>
+<span class="line">            &quot;best_engine_cp&quot;: best_engine_cp if best_engine_cp is not None else &quot;&quot;,</span>
+<span class="line">            &quot;hybrid_score&quot;: round(hybrid_score, 6) if hybrid_score is not None else &quot;&quot;,</span>
+<span class="line">            &quot;screened_candidates&quot;: screened_candidates if screened_candidates is not None else &quot;&quot;,</span>
+<span class="line">            &quot;opponent_candidates&quot;: opponent_candidates if opponent_candidates is not None else &quot;&quot;,</span>
+<span class="line">            &quot;opponent_kept&quot;: opponent_kept if opponent_kept is not None else &quot;&quot;,</span>
+<span class="line">            &quot;opponent_pruned&quot;: opponent_pruned if opponent_pruned is not None else &quot;&quot;,</span>
+<span class="line">            &quot;candidate_pool_size&quot;: candidate_pool_size if candidate_pool_size is not None else &quot;&quot;,</span>
+<span class="line">            &quot;terminal_reason&quot;: terminal_reason,</span>
+<span class="line">            &quot;terminal_eval&quot;: terminal_eval,</span>
+<span class="line">            &quot;audit_flags&quot;: &quot;;&quot;.join(flags or []),</span>
+<span class="line">            &quot;audit_notes&quot;: &quot;;&quot;.join(notes or []),</span>
+<span class="line">        })</span>
+<span class="line"></span>
+<span class="line">    def append_terminal_edge_row(board: chess.Board, ply: int, reason: str, eval_str: str) -&gt; None:</span>
+<span class="line">        edge_rows.append({</span>
+<span class="line">            &quot;start_fen&quot;: start_fen,</span>
+<span class="line">            &quot;ply&quot;: ply,</span>
+<span class="line">            &quot;side_to_move&quot;: &quot;White&quot; if board.turn == chess.WHITE else &quot;Black&quot;,</span>
+<span class="line">            &quot;parent_fen&quot;: board.fen(),</span>
+<span class="line">            &quot;move_uci&quot;: &quot;&quot;,</span>
+<span class="line">            &quot;move_san&quot;: &quot;&quot;,</span>
+<span class="line">            &quot;child_fen&quot;: board.fen(),</span>
+<span class="line">            &quot;source&quot;: &quot;&quot;,</span>
+<span class="line">            &quot;move_role&quot;: &quot;terminal&quot;,</span>
+<span class="line">            &quot;move_prop&quot;: &quot;&quot;,</span>
+<span class="line">            &quot;masters_prop&quot;: &quot;&quot;,</span>
+<span class="line">            &quot;masters_min_prop&quot;: &quot;&quot;,</span>
+<span class="line">            &quot;shrunk_score&quot;: &quot;&quot;,</span>
+<span class="line">            &quot;raw_score&quot;: &quot;&quot;,</span>
+<span class="line">            &quot;book_prop&quot;: &quot;&quot;,</span>
+<span class="line">            &quot;book_weight&quot;: &quot;&quot;,</span>
+<span class="line">            &quot;in_masters&quot;: &quot;&quot;,</span>
+<span class="line">            &quot;in_book&quot;: &quot;&quot;,</span>
+<span class="line">            &quot;engine_cp&quot;: &quot;&quot;,</span>
+<span class="line">            &quot;best_engine_cp&quot;: &quot;&quot;,</span>
+<span class="line">            &quot;hybrid_score&quot;: &quot;&quot;,</span>
+<span class="line">            &quot;screened_candidates&quot;: &quot;&quot;,</span>
+<span class="line">            &quot;terminal&quot;: True,</span>
+<span class="line">            &quot;terminal_reason&quot;: reason,</span>
+<span class="line">            &quot;terminal_eval&quot;: eval_str,</span>
+<span class="line">        })</span>
+<span class="line"></span>
+<span class="line">    def append_terminal_line_row(</span>
+<span class="line">        board: chess.Board,</span>
+<span class="line">        ply: int,</span>
+<span class="line">        reason: str,</span>
+<span class="line">        eval_str: str,</span>
+<span class="line">        reach_prob: float,</span>
+<span class="line">        used_book: bool,</span>
+<span class="line">        used_book_alt: bool</span>
+<span class="line">    ) -&gt; None:</span>
+<span class="line">        line_rows.append({</span>
+<span class="line">            &quot;start_fen&quot;: start_fen,</span>
+<span class="line">            &quot;terminal_ply&quot;: ply,</span>
+<span class="line">            &quot;line_san&quot;: move_sequence_san_from(start_fen, board),</span>
+<span class="line">            &quot;terminal_fen&quot;: board.fen(),</span>
+<span class="line">            &quot;reach_prob&quot;: round(reach_prob, 8),</span>
+<span class="line">            &quot;terminal_reason&quot;: reason,</span>
+<span class="line">            &quot;terminal_eval&quot;: eval_str,</span>
+<span class="line">            &quot;used_book&quot;: used_book,</span>
+<span class="line">            &quot;used_book_alt&quot;: used_book_alt,</span>
+<span class="line">        })</span>
+<span class="line"></span>
+<span class="line">    def append_terminal_audit_row(</span>
+<span class="line">        board: chess.Board,</span>
+<span class="line">        ply: int,</span>
+<span class="line">        reason: str,</span>
+<span class="line">        eval_str: str,</span>
+<span class="line">        reach_prob: float,</span>
+<span class="line">        used_book: bool,</span>
+<span class="line">        used_book_alt: bool</span>
+<span class="line">    ) -&gt; None:</span>
+<span class="line">        flags: List[str] = []</span>
+<span class="line">        notes: List[str] = []</span>
+<span class="line"></span>
+<span class="line">        if reach_prob &lt; AUDIT_LOW_LINE_REACH_PROB:</span>
+<span class="line">            flags.append(&quot;line_probability_tiny&quot;)</span>
+<span class="line">            notes.append(f&quot;reach_prob={reach_prob:.6f}&quot;)</span>
+<span class="line"></span>
+<span class="line">        eval_cp = cp_from_eval_string(eval_str)</span>
+<span class="line">        if eval_cp is not None and eval_cp &lt; AUDIT_BAD_TERMINAL_CP:</span>
+<span class="line">            flags.append(&quot;terminal_eval_bad_for_white&quot;)</span>
+<span class="line">            notes.append(f&quot;terminal_cp={eval_cp}&quot;)</span>
+<span class="line"></span>
+<span class="line">        if used_book:</span>
+<span class="line">            flags.append(&quot;book_used_in_line&quot;)</span>
+<span class="line">        if used_book_alt:</span>
+<span class="line">            flags.append(&quot;book_alt_used_in_line&quot;)</span>
+<span class="line"></span>
+<span class="line">        if &quot;lichess total&lt;&quot; in reason or &quot;no masters&quot; in reason:</span>
+<span class="line">            flags.append(&quot;line_stopped_for_sparse_data&quot;)</span>
+<span class="line"></span>
+<span class="line">        add_audit_row(</span>
+<span class="line">            audit_type=&quot;terminal_line&quot;,</span>
+<span class="line">            board=board,</span>
+<span class="line">            ply=ply,</span>
+<span class="line">            line_san=move_sequence_san_from(start_fen, board),</span>
+<span class="line">            reach_prob=reach_prob,</span>
+<span class="line">            terminal_reason=reason,</span>
+<span class="line">            terminal_eval=eval_str,</span>
+<span class="line">            flags=flags,</span>
+<span class="line">            notes=notes,</span>
+<span class="line">        )</span>
+<span class="line"></span>
+<span class="line">    def annotate_terminal(</span>
+<span class="line">        node: chess.pgn.GameNode,</span>
+<span class="line">        board: chess.Board,</span>
+<span class="line">        ply: int,</span>
+<span class="line">        reason: str,</span>
+<span class="line">        reach_prob: float,</span>
+<span class="line">        used_book: bool,</span>
+<span class="line">        used_book_alt: bool</span>
+<span class="line">    ) -&gt; None:</span>
+<span class="line">        eval_str = get_eval(board)</span>
+<span class="line">        terminal_text = f&quot;{reason} | [%eval {eval_str}]&quot;</span>
+<span class="line"></span>
+<span class="line">        if node.comment:</span>
+<span class="line">            node.comment = node.comment + &quot; | &quot; + terminal_text</span>
+<span class="line">        else:</span>
+<span class="line">            node.comment = terminal_text</span>
+<span class="line"></span>
+<span class="line">        append_terminal_edge_row(board, ply, reason, eval_str)</span>
+<span class="line">        append_terminal_line_row(board, ply, reason, eval_str, reach_prob, used_book, used_book_alt)</span>
+<span class="line">        append_terminal_audit_row(board, ply, reason, eval_str, reach_prob, used_book, used_book_alt)</span>
+<span class="line"></span>
+<span class="line">    def rec(</span>
+<span class="line">        node: chess.pgn.GameNode,</span>
+<span class="line">        board: chess.Board,</span>
+<span class="line">        ply: int,</span>
+<span class="line">        reach_prob: float,</span>
+<span class="line">        used_book: bool,</span>
+<span class="line">        used_book_alt: bool</span>
+<span class="line">    ) -&gt; None:</span>
+<span class="line">        if ply == 0:</span>
+<span class="line">            print(&quot;ROOT FEN:&quot;, start_fen)</span>
+<span class="line">        debug_position(start_fen, board, ply)</span>
+<span class="line"></span>
+<span class="line">        if ply &gt;= MAX_PLIES:</span>
+<span class="line">            annotate_terminal(node, board, ply, &quot;stop: max plies&quot;, reach_prob, used_book, used_book_alt)</span>
+<span class="line">            return</span>
+<span class="line"></span>
+<span class="line">        # Opponent (Black) to move</span>
+<span class="line">        if board.turn != REPERTOIRE_COLOR:</span>
+<span class="line">            parent_fen = board.fen()</span>
+<span class="line">            lich_stats = get_lichess_stats(board)</span>
+<span class="line"></span>
+<span class="line">            if lich_stats.total_games &lt; LICHESS_MIN_TOTAL_GAMES:</span>
+<span class="line">                annotate_terminal(</span>
+<span class="line">                    node, board, ply,</span>
+<span class="line">                    f&quot;stop: lichess total&lt;{LICHESS_MIN_TOTAL_GAMES} (got {lich_stats.total_games})&quot;,</span>
+<span class="line">                    reach_prob, used_book, used_book_alt</span>
+<span class="line">                )</span>
+<span class="line">                return</span>
+<span class="line"></span>
+<span class="line">            opp_candidates = select_opponent_moves_covering(lich_stats, COVERAGE, MIN_OPP_MOVE_PROB)</span>
+<span class="line">            total = lich_stats.total_games</span>
+<span class="line"></span>
+<span class="line">            if not opp_candidates:</span>
+<span class="line">                annotate_terminal(node, board, ply, &quot;stop: no opponent moves selected&quot;, reach_prob, used_book, used_book_alt)</span>
+<span class="line">                return</span>
+<span class="line"></span>
+<span class="line">            kept_pairs, best_black_cp, n_pruned = prune_opponent_blunders(</span>
+<span class="line">                board=board,</span>
+<span class="line">                candidate_moves=opp_candidates,</span>
+<span class="line">                sf=sf,</span>
+<span class="line">                depth=OPP_BLUNDER_PRUNE_DEPTH,</span>
+<span class="line">                tolerance_cp=OPP_BLUNDER_PRUNE_TOLERANCE_CP,</span>
+<span class="line">                engine_cache=engine_cache,</span>
+<span class="line">            )</span>
+<span class="line"></span>
+<span class="line">            if not kept_pairs:</span>
+<span class="line">                annotate_terminal(node, board, ply, &quot;stop: all opponent moves pruned&quot;, reach_prob, used_book, used_book_alt)</span>
+<span class="line">                return</span>
+<span class="line"></span>
+<span class="line">            opp_flags: List[str] = []</span>
+<span class="line">            opp_notes: List[str] = []</span>
+<span class="line"></span>
+<span class="line">            if len(opp_candidates) &gt; AUDIT_OPP_BRANCHING_WIDE:</span>
+<span class="line">                opp_flags.append(&quot;opponent_branching_wide&quot;)</span>
+<span class="line">                opp_notes.append(f&quot;candidates={len(opp_candidates)}&quot;)</span>
+<span class="line"></span>
+<span class="line">            if n_pruned &gt;= AUDIT_MANY_PRUNED_COUNT:</span>
+<span class="line">                opp_flags.append(&quot;many_moves_pruned_as_blunders&quot;)</span>
+<span class="line">                opp_notes.append(f&quot;pruned={n_pruned}&quot;)</span>
+<span class="line"></span>
+<span class="line">            preferred_prob_sum = sum(m.total / total for m in opp_candidates if (m.total / total) &gt;= MIN_OPP_MOVE_PROB)</span>
+<span class="line">            if preferred_prob_sum &lt; COVERAGE:</span>
+<span class="line">                opp_flags.append(&quot;coverage_needed_small_moves&quot;)</span>
+<span class="line">                opp_notes.append(f&quot;preferred_prob_sum={preferred_prob_sum:.3f}&quot;)</span>
+<span class="line"></span>
+<span class="line">            if lich_stats.total_games &lt;= LICHESS_MIN_TOTAL_GAMES + 5:</span>
+<span class="line">                opp_flags.append(&quot;node_sample_small&quot;)</span>
+<span class="line">                opp_notes.append(f&quot;lichess_total={lich_stats.total_games}&quot;)</span>
+<span class="line"></span>
+<span class="line">            if opp_flags:</span>
+<span class="line">                add_audit_row(</span>
+<span class="line">                    audit_type=&quot;opponent_node&quot;,</span>
+<span class="line">                    board=board,</span>
+<span class="line">                    ply=ply,</span>
+<span class="line">                    line_san=move_sequence_san_from(start_fen, board),</span>
+<span class="line">                    reach_prob=reach_prob,</span>
+<span class="line">                    opponent_candidates=len(opp_candidates),</span>
+<span class="line">                    opponent_kept=len(kept_pairs),</span>
+<span class="line">                    opponent_pruned=n_pruned,</span>
+<span class="line">                    best_engine_cp=best_black_cp,</span>
+<span class="line">                    flags=opp_flags,</span>
+<span class="line">                    notes=opp_notes,</span>
+<span class="line">                )</span>
+<span class="line"></span>
+<span class="line">            for om, move_cp in kept_pairs:</span>
+<span class="line">                mv = chess.Move.from_uci(om.uci)</span>
+<span class="line"></span>
+<span class="line">                if not board.is_legal(mv):</span>
+<span class="line">                    child = node.add_variation(mv)</span>
+<span class="line">                    child.comment = f&quot;opp: {om.san} | [skipped: illegal in current board]&quot;</span>
+<span class="line">                    continue</span>
+<span class="line"></span>
+<span class="line">                child = node.add_variation(mv)</span>
+<span class="line">                p = om.total / total if total else 0.0</span>
+<span class="line"></span>
+<span class="line">                parts = [f&quot;opp: {om.san}&quot;, f&quot;prop={p:.3f}&quot;]</span>
+<span class="line">                parts.append(f&quot;engine cp={format_cp_pretty(move_cp)}&quot;)</span>
+<span class="line">                if best_black_cp is not None:</span>
+<span class="line">                    parts.append(f&quot;best black cp={format_cp_pretty(best_black_cp)}&quot;)</span>
+<span class="line">                child.comment = &quot; | &quot;.join(parts)</span>
+<span class="line"></span>
+<span class="line">                b2 = board.copy()</span>
+<span class="line">                b2.push(mv)</span>
+<span class="line"></span>
+<span class="line">                edge_rows.append({</span>
+<span class="line">                    &quot;start_fen&quot;: start_fen,</span>
+<span class="line">                    &quot;ply&quot;: ply,</span>
+<span class="line">                    &quot;side_to_move&quot;: &quot;Black&quot;,</span>
+<span class="line">                    &quot;parent_fen&quot;: parent_fen,</span>
+<span class="line">                    &quot;move_uci&quot;: mv.uci(),</span>
+<span class="line">                    &quot;move_san&quot;: om.san,</span>
+<span class="line">                    &quot;child_fen&quot;: b2.fen(),</span>
+<span class="line">                    &quot;source&quot;: &quot;lichess&quot;,</span>
+<span class="line">                    &quot;move_role&quot;: &quot;opponent&quot;,</span>
+<span class="line">                    &quot;move_prop&quot;: round(p, 6),</span>
+<span class="line">                    &quot;masters_prop&quot;: &quot;&quot;,</span>
+<span class="line">                    &quot;masters_min_prop&quot;: &quot;&quot;,</span>
+<span class="line">                    &quot;shrunk_score&quot;: &quot;&quot;,</span>
+<span class="line">                    &quot;raw_score&quot;: &quot;&quot;,</span>
+<span class="line">                    &quot;book_prop&quot;: &quot;&quot;,</span>
+<span class="line">                    &quot;book_weight&quot;: &quot;&quot;,</span>
+<span class="line">                    &quot;in_masters&quot;: &quot;&quot;,</span>
+<span class="line">                    &quot;in_book&quot;: &quot;&quot;,</span>
+<span class="line">                    &quot;engine_cp&quot;: move_cp,</span>
+<span class="line">                    &quot;best_engine_cp&quot;: best_black_cp if best_black_cp is not None else &quot;&quot;,</span>
+<span class="line">                    &quot;hybrid_score&quot;: &quot;&quot;,</span>
+<span class="line">                    &quot;screened_candidates&quot;: len(kept_pairs),</span>
+<span class="line">                    &quot;terminal&quot;: False,</span>
+<span class="line">                    &quot;terminal_reason&quot;: &quot;&quot;,</span>
+<span class="line">                    &quot;terminal_eval&quot;: &quot;&quot;,</span>
+<span class="line">                })</span>
+<span class="line"></span>
+<span class="line">                rec(child, b2, ply + 1, reach_prob * p, used_book, used_book_alt)</span>
+<span class="line"></span>
+<span class="line">            return</span>
+<span class="line"></span>
+<span class="line">        # Repertoire (White) to move</span>
+<span class="line">        parent_fen = board.fen()</span>
+<span class="line">        masters_stats = get_masters_stats(board)</span>
+<span class="line">        book_candidates = book.candidate_moves(board)</span>
+<span class="line"></span>
+<span class="line">        chosen_move: Optional[chess.Move] = None</span>
+<span class="line">        chosen_san = &quot;&quot;</span>
+<span class="line">        chosen_src = &quot;none&quot;</span>
+<span class="line">        masters_prop: Optional[float] = None</span>
+<span class="line">        masters_min_prop: Optional[float] = None</span>
+<span class="line">        rep_shrunk_score: Optional[float] = None</span>
+<span class="line">        rep_raw_score: Optional[float] = None</span>
+<span class="line">        chosen_engine_cp: Optional[int] = None</span>
+<span class="line">        best_engine_cp: Optional[int] = None</span>
+<span class="line">        hybrid_score: Optional[float] = None</span>
+<span class="line">        screened_candidates: int = 0</span>
+<span class="line">        book_prop: Optional[float] = None</span>
+<span class="line">        book_weight: Optional[int] = None</span>
+<span class="line">        in_masters = False</span>
+<span class="line">        in_book = False</span>
+<span class="line">        candidate_pool_size = 0</span>
+<span class="line"></span>
+<span class="line">        current_used_book = used_book</span>
+<span class="line">        current_used_book_alt = used_book_alt</span>
+<span class="line"></span>
+<span class="line">        if masters_stats.total_games &gt;= MASTERS_MIN_TOTAL_GAMES or book_candidates:</span>
+<span class="line">            chosen_candidate, candidate_pool_size = choose_best_white_move_with_book_hybrid(</span>
+<span class="line">                board=board,</span>
+<span class="line">                masters_stats=masters_stats,</span>
+<span class="line">                book_moves=book_candidates,</span>
+<span class="line">                rep_color=REPERTOIRE_COLOR,</span>
+<span class="line">                sf=sf,</span>
+<span class="line">                engine_depth=ENGINE_SCREEN_DEPTH,</span>
+<span class="line">                engine_cache=engine_cache,</span>
+<span class="line">            )</span>
+<span class="line"></span>
+<span class="line">            if chosen_candidate is not None:</span>
+<span class="line">                chosen_move = chosen_candidate.move</span>
+<span class="line">                chosen_san = chosen_candidate.san</span>
+<span class="line">                in_masters = chosen_candidate.in_masters</span>
+<span class="line">                in_book = chosen_candidate.in_book</span>
+<span class="line">                chosen_engine_cp = chosen_candidate.engine_cp</span>
+<span class="line">                hybrid_score = chosen_candidate.hybrid_score</span>
+<span class="line">                screened_candidates = candidate_pool_size</span>
+<span class="line">                book_prop = chosen_candidate.book_prop</span>
+<span class="line">                book_weight = chosen_candidate.book_weight</span>
+<span class="line"></span>
+<span class="line">                if chosen_candidate.in_masters and chosen_candidate.masters_move is not None:</span>
+<span class="line">                    m = chosen_candidate.masters_move</span>
+<span class="line">                    rep_shrunk_score = shrunk_expected_score(</span>
+<span class="line">                        m, REPERTOIRE_COLOR, MASTERS_PRIOR_MEAN, MASTERS_PRIOR_STRENGTH</span>
+<span class="line">                    )</span>
+<span class="line">                    rep_raw_score = m.expected_score_for(REPERTOIRE_COLOR)</span>
+<span class="line">                    masters_prop = m.total / masters_stats.total_games if masters_stats.total_games &gt; 0 else None</span>
+<span class="line">                    masters_min_prop = required_masters_move_share(masters_stats.total_games)</span>
+<span class="line">                    best_engine_cp = chosen_engine_cp</span>
+<span class="line"></span>
+<span class="line">                if in_masters and in_book:</span>
+<span class="line">                    chosen_src = &quot;masters+book+engine&quot;</span>
+<span class="line">                elif in_masters:</span>
+<span class="line">                    chosen_src = &quot;masters+engine&quot;</span>
+<span class="line">                elif in_book:</span>
+<span class="line">                    chosen_src = &quot;book+engine&quot;</span>
+<span class="line">                    current_used_book = True</span>
+<span class="line">            else:</span>
+<span class="line">                chosen_move = book.best_weight_move(board)</span>
+<span class="line">                if chosen_move is not None:</span>
+<span class="line">                    chosen_san = board.san(chosen_move)</span>
+<span class="line">                    chosen_src = &quot;book(weight)&quot;</span>
+<span class="line">                    current_used_book = True</span>
+<span class="line">        else:</span>
+<span class="line">            chosen_move = book.best_weight_move(board)</span>
+<span class="line">            if chosen_move is not None:</span>
+<span class="line">                chosen_san = board.san(chosen_move)</span>
+<span class="line">                chosen_src = &quot;book(weight)&quot;</span>
+<span class="line">                current_used_book = True</span>
+<span class="line"></span>
+<span class="line">        if chosen_move is None:</span>
+<span class="line">            annotate_terminal(</span>
+<span class="line">                node, board, ply,</span>
+<span class="line">                &quot;stop: no masters move meeting thresholds and no book move&quot;,</span>
+<span class="line">                reach_prob, current_used_book, current_used_book_alt</span>
+<span class="line">            )</span>
+<span class="line">            return</span>
+<span class="line"></span>
+<span class="line">        if not board.is_legal(chosen_move):</span>
+<span class="line">            annotate_terminal(</span>
+<span class="line">                node, board, ply,</span>
+<span class="line">                f&quot;stop: chosen repertoire move illegal? {chosen_move.uci()}&quot;,</span>
+<span class="line">                reach_prob, current_used_book, current_used_book_alt</span>
+<span class="line">            )</span>
+<span class="line">            return</span>
+<span class="line"></span>
+<span class="line">        if not chosen_san:</span>
+<span class="line">            chosen_san = board.san(chosen_move)</span>
+<span class="line"></span>
+<span class="line">        child = node.add_variation(chosen_move)</span>
+<span class="line"></span>
+<span class="line">        parts = [f&quot;rep src={chosen_src}&quot;]</span>
+<span class="line">        if masters_prop is not None:</span>
+<span class="line">            parts.append(f&quot;masters prop={masters_prop:.3f}&quot;)</span>
+<span class="line">        if masters_min_prop is not None:</span>
+<span class="line">            parts.append(f&quot;min_prop={masters_min_prop:.3f}&quot;)</span>
+<span class="line">        if book_prop is not None:</span>
+<span class="line">            parts.append(f&quot;book prop={book_prop:.3f}&quot;)</span>
+<span class="line">        if rep_shrunk_score is not None:</span>
+<span class="line">            parts.append(f&quot;shrunk score={100.0 * rep_shrunk_score:.1f}%&quot;)</span>
+<span class="line">        if rep_raw_score is not None:</span>
+<span class="line">            parts.append(f&quot;raw score={100.0 * rep_raw_score:.1f}%&quot;)</span>
+<span class="line">        if chosen_engine_cp is not None:</span>
+<span class="line">            parts.append(f&quot;engine cp={format_cp_pretty(chosen_engine_cp)}&quot;)</span>
+<span class="line">        if best_engine_cp is not None:</span>
+<span class="line">            parts.append(f&quot;best cp={format_cp_pretty(best_engine_cp)}&quot;)</span>
+<span class="line">        if hybrid_score is not None:</span>
+<span class="line">            parts.append(f&quot;hybrid={hybrid_score:.3f}&quot;)</span>
+<span class="line">        if screened_candidates:</span>
+<span class="line">            parts.append(f&quot;pool={screened_candidates}&quot;)</span>
+<span class="line"></span>
+<span class="line">        child.comment = &quot; | &quot;.join(parts)</span>
+<span class="line"></span>
+<span class="line">        b2 = board.copy()</span>
+<span class="line">        b2.push(chosen_move)</span>
+<span class="line"></span>
+<span class="line">        edge_rows.append({</span>
+<span class="line">            &quot;start_fen&quot;: start_fen,</span>
+<span class="line">            &quot;ply&quot;: ply,</span>
+<span class="line">            &quot;side_to_move&quot;: &quot;White&quot;,</span>
+<span class="line">            &quot;parent_fen&quot;: parent_fen,</span>
+<span class="line">            &quot;move_uci&quot;: chosen_move.uci(),</span>
+<span class="line">            &quot;move_san&quot;: chosen_san,</span>
+<span class="line">            &quot;child_fen&quot;: b2.fen(),</span>
+<span class="line">            &quot;source&quot;: chosen_src,</span>
+<span class="line">            &quot;move_role&quot;: &quot;repertoire&quot;,</span>
+<span class="line">            &quot;move_prop&quot;: &quot;&quot;,</span>
+<span class="line">            &quot;masters_prop&quot;: round(masters_prop, 6) if masters_prop is not None else &quot;&quot;,</span>
+<span class="line">            &quot;masters_min_prop&quot;: round(masters_min_prop, 6) if masters_min_prop is not None else &quot;&quot;,</span>
+<span class="line">            &quot;shrunk_score&quot;: round(rep_shrunk_score, 6) if rep_shrunk_score is not None else &quot;&quot;,</span>
+<span class="line">            &quot;raw_score&quot;: round(rep_raw_score, 6) if rep_raw_score is not None else &quot;&quot;,</span>
+<span class="line">            &quot;book_prop&quot;: round(book_prop, 6) if book_prop is not None else &quot;&quot;,</span>
+<span class="line">            &quot;book_weight&quot;: book_weight if book_weight is not None else &quot;&quot;,</span>
+<span class="line">            &quot;in_masters&quot;: in_masters,</span>
+<span class="line">            &quot;in_book&quot;: in_book,</span>
+<span class="line">            &quot;engine_cp&quot;: chosen_engine_cp if chosen_engine_cp is not None else &quot;&quot;,</span>
+<span class="line">            &quot;best_engine_cp&quot;: best_engine_cp if best_engine_cp is not None else &quot;&quot;,</span>
+<span class="line">            &quot;hybrid_score&quot;: round(hybrid_score, 6) if hybrid_score is not None else &quot;&quot;,</span>
+<span class="line">            &quot;screened_candidates&quot;: screened_candidates if screened_candidates else &quot;&quot;,</span>
+<span class="line">            &quot;terminal&quot;: False,</span>
+<span class="line">            &quot;terminal_reason&quot;: &quot;&quot;,</span>
+<span class="line">            &quot;terminal_eval&quot;: &quot;&quot;,</span>
+<span class="line">        })</span>
+<span class="line"></span>
+<span class="line">        move_flags: List[str] = []</span>
+<span class="line">        move_notes: List[str] = []</span>
+<span class="line"></span>
+<span class="line">        if chosen_src in {&quot;book(weight)&quot;, &quot;book+engine&quot;, &quot;masters+book+engine&quot;}:</span>
+<span class="line">            move_flags.append(&quot;book_influenced_choice&quot;)</span>
+<span class="line"></span>
+<span class="line">        if chosen_src == &quot;book(weight)&quot;:</span>
+<span class="line">            move_flags.append(&quot;used_book_fallback&quot;)</span>
+<span class="line"></span>
+<span class="line">        if masters_stats.total_games and masters_stats.total_games &lt;= MASTERS_MIN_TOTAL_GAMES + 5:</span>
+<span class="line">            move_flags.append(&quot;masters_total_games_low&quot;)</span>
+<span class="line">            move_notes.append(f&quot;masters_total={masters_stats.total_games}&quot;)</span>
+<span class="line"></span>
+<span class="line">        if masters_prop is not None and masters_prop &lt; AUDIT_LOW_MASTERS_PROP:</span>
+<span class="line">            move_flags.append(&quot;masters_move_share_low&quot;)</span>
+<span class="line">            move_notes.append(f&quot;masters_prop={masters_prop:.3f}&quot;)</span>
+<span class="line"></span>
+<span class="line">        if book_prop is not None and book_prop &lt; AUDIT_LOW_BOOK_PROP:</span>
+<span class="line">            move_flags.append(&quot;book_prop_low&quot;)</span>
+<span class="line">            move_notes.append(f&quot;book_prop={book_prop:.3f}&quot;)</span>
+<span class="line"></span>
+<span class="line">        if hybrid_score is not None and hybrid_score &lt; AUDIT_LOW_HYBRID_SCORE:</span>
+<span class="line">            move_flags.append(&quot;hybrid_score_low&quot;)</span>
+<span class="line">            move_notes.append(f&quot;hybrid_score={hybrid_score:.3f}&quot;)</span>
+<span class="line"></span>
+<span class="line">        if chosen_engine_cp is not None and best_engine_cp is not None and (best_engine_cp - chosen_engine_cp) &gt; AUDIT_ENGINE_DISAGREEMENT_CP:</span>
+<span class="line">            move_flags.append(&quot;engine_disagrees_with_choice&quot;)</span>
+<span class="line">            move_notes.append(f&quot;engine_gap_cp={best_engine_cp - chosen_engine_cp}&quot;)</span>
+<span class="line"></span>
+<span class="line">        if screened_candidates &lt;= 1 and screened_candidates &gt; 0:</span>
+<span class="line">            move_flags.append(&quot;few_candidates_screened&quot;)</span>
+<span class="line"></span>
+<span class="line">        if reach_prob &lt; AUDIT_LOW_LINE_REACH_PROB:</span>
+<span class="line">            move_flags.append(&quot;line_reach_prob_low&quot;)</span>
+<span class="line">            move_notes.append(f&quot;reach_prob={reach_prob:.6f}&quot;)</span>
+<span class="line"></span>
+<span class="line">        if move_flags:</span>
+<span class="line">            add_audit_row(</span>
+<span class="line">                audit_type=&quot;white_move&quot;,</span>
+<span class="line">                board=board,</span>
+<span class="line">                ply=ply,</span>
+<span class="line">                line_san=move_sequence_san_from(start_fen, board),</span>
+<span class="line">                chosen_move=chosen_san,</span>
+<span class="line">                source=chosen_src,</span>
+<span class="line">                reach_prob=reach_prob,</span>
+<span class="line">                masters_total_games=masters_stats.total_games,</span>
+<span class="line">                masters_prop=masters_prop,</span>
+<span class="line">                masters_min_prop=masters_min_prop,</span>
+<span class="line">                shrunk_score=rep_shrunk_score,</span>
+<span class="line">                raw_score=rep_raw_score,</span>
+<span class="line">                book_prop=book_prop,</span>
+<span class="line">                book_weight=book_weight,</span>
+<span class="line">                in_masters=in_masters,</span>
+<span class="line">                in_book=in_book,</span>
+<span class="line">                engine_cp=chosen_engine_cp,</span>
+<span class="line">                best_engine_cp=best_engine_cp,</span>
+<span class="line">                hybrid_score=hybrid_score,</span>
+<span class="line">                screened_candidates=screened_candidates,</span>
+<span class="line">                candidate_pool_size=candidate_pool_size,</span>
+<span class="line">                flags=move_flags,</span>
+<span class="line">                notes=move_notes,</span>
+<span class="line">            )</span>
+<span class="line"></span>
+<span class="line">        if INCLUDE_BOOK_ALTERNATIVE_IF_MASTERS_BELOW_THRESHOLD and masters_stats.total_games &lt; MASTERS_MIN_TOTAL_GAMES:</span>
+<span class="line">            book_mv = book.best_weight_move(board)</span>
+<span class="line">            if book_mv is not None and book_mv != chosen_move and board.is_legal(book_mv):</span>
+<span class="line">                alt = node.add_variation(book_mv)</span>
+<span class="line">                alt.comment = &quot;alt rep src=book(weight) (masters below threshold)&quot;</span>
+<span class="line"></span>
+<span class="line">                b_alt = board.copy()</span>
+<span class="line">                b_alt.push(book_mv)</span>
+<span class="line"></span>
+<span class="line">                edge_rows.append({</span>
+<span class="line">                    &quot;start_fen&quot;: start_fen,</span>
+<span class="line">                    &quot;ply&quot;: ply,</span>
+<span class="line">                    &quot;side_to_move&quot;: &quot;White&quot;,</span>
+<span class="line">                    &quot;parent_fen&quot;: parent_fen,</span>
+<span class="line">                    &quot;move_uci&quot;: book_mv.uci(),</span>
+<span class="line">                    &quot;move_san&quot;: board.san(book_mv),</span>
+<span class="line">                    &quot;child_fen&quot;: b_alt.fen(),</span>
+<span class="line">                    &quot;source&quot;: &quot;book(weight)-alt&quot;,</span>
+<span class="line">                    &quot;move_role&quot;: &quot;repertoire_alt&quot;,</span>
+<span class="line">                    &quot;move_prop&quot;: &quot;&quot;,</span>
+<span class="line">                    &quot;masters_prop&quot;: &quot;&quot;,</span>
+<span class="line">                    &quot;masters_min_prop&quot;: &quot;&quot;,</span>
+<span class="line">                    &quot;shrunk_score&quot;: &quot;&quot;,</span>
+<span class="line">                    &quot;raw_score&quot;: &quot;&quot;,</span>
+<span class="line">                    &quot;book_prop&quot;: &quot;&quot;,</span>
+<span class="line">                    &quot;book_weight&quot;: &quot;&quot;,</span>
+<span class="line">                    &quot;in_masters&quot;: False,</span>
+<span class="line">                    &quot;in_book&quot;: True,</span>
+<span class="line">                    &quot;engine_cp&quot;: &quot;&quot;,</span>
+<span class="line">                    &quot;best_engine_cp&quot;: &quot;&quot;,</span>
+<span class="line">                    &quot;hybrid_score&quot;: &quot;&quot;,</span>
+<span class="line">                    &quot;screened_candidates&quot;: &quot;&quot;,</span>
+<span class="line">                    &quot;terminal&quot;: False,</span>
+<span class="line">                    &quot;terminal_reason&quot;: &quot;&quot;,</span>
+<span class="line">                    &quot;terminal_eval&quot;: &quot;&quot;,</span>
+<span class="line">                })</span>
+<span class="line">                current_used_book_alt = True</span>
+<span class="line"></span>
+<span class="line">        rec(child, b2, ply + 1, reach_prob, current_used_book, current_used_book_alt)</span>
+<span class="line"></span>
+<span class="line">    rec(game, start_board, 0, 1.0, False, False)</span>
+<span class="line">    return game, edge_rows, line_rows, audit_rows</span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"># ----------------------------</span>
+<span class="line"># MAIN</span>
+<span class="line"># ----------------------------</span>
+<span class="line"></span>
+<span class="line">def main() -&gt; None:</span>
+<span class="line">    token = os.environ.get(LICHESS_TOKEN_ENV, &quot;&quot;).strip()</span>
+<span class="line">    if not token:</span>
+<span class="line">        raise RuntimeError(</span>
+<span class="line">            f&quot;Missing Lichess token. Set environment variable {LICHESS_TOKEN_ENV}.\n&quot;</span>
+<span class="line">            f&quot;PowerShell: setx {LICHESS_TOKEN_ENV} \&quot;yourtoken\&quot;\n&quot;</span>
+<span class="line">            f&quot;Then restart PyCharm.&quot;</span>
+<span class="line">        )</span>
+<span class="line"></span>
+<span class="line">    if not os.path.isfile(POLYGLOT_BOOK_PATH):</span>
+<span class="line">        raise FileNotFoundError(f&quot;Polyglot book not found: {POLYGLOT_BOOK_PATH}&quot;)</span>
+<span class="line"></span>
+<span class="line">    if not os.path.isfile(STOCKFISH_PATH):</span>
+<span class="line">        raise FileNotFoundError(f&quot;Stockfish not found: {STOCKFISH_PATH}&quot;)</span>
+<span class="line"></span>
+<span class="line">    # Put your starting FEN here</span>
+<span class="line">    start_fen = chess.STARTING_FEN</span>
+<span class="line">    # Example alternative:</span>
+<span class="line">    # start_fen = &quot;rnbqkb1r/pppppppp/5n2/8/2P5/8/PP1PPPPP/RNBQKBNR b KQkq - 0 2&quot;</span>
+<span class="line"></span>
+<span class="line">    explorer = OpeningExplorerClient(token=token)</span>
+<span class="line">    book = PolyglotBook(POLYGLOT_BOOK_PATH)</span>
+<span class="line">    sf = Stockfish(STOCKFISH_PATH, depth=SF_DEPTH)</span>
+<span class="line"></span>
+<span class="line">    try:</span>
+<span class="line">        game, edge_rows, line_rows, audit_rows = build_repertoire_pgn(start_fen, explorer, book, sf)</span>
+<span class="line"></span>
+<span class="line">        pgn_path = &quot;white_repertoire_v3_0.pgn&quot;</span>
+<span class="line">        edge_csv_path = &quot;white_repertoire_v3_0_edges.csv&quot;</span>
+<span class="line">        line_csv_path = &quot;white_repertoire_v3_0_lines.csv&quot;</span>
+<span class="line">        audit_csv_path = &quot;white_repertoire_v3_0_audit.csv&quot;</span>
+<span class="line"></span>
+<span class="line">        with open(pgn_path, &quot;w&quot;, encoding=&quot;utf-8&quot;) as f:</span>
+<span class="line">            print(game, file=f, end=&quot;\n\n&quot;)</span>
+<span class="line"></span>
+<span class="line">        write_rows_to_csv(edge_rows, edge_csv_path, EDGE_FIELDNAMES)</span>
+<span class="line">        write_rows_to_csv(line_rows, line_csv_path, LINE_FIELDNAMES)</span>
+<span class="line">        write_rows_to_csv(audit_rows, audit_csv_path, AUDIT_FIELDNAMES)</span>
+<span class="line"></span>
+<span class="line">        print(f&quot;\nWrote {pgn_path}&quot;)</span>
+<span class="line">        print(f&quot;Wrote {edge_csv_path}&quot;)</span>
+<span class="line">        print(f&quot;Wrote {line_csv_path}&quot;)</span>
+<span class="line">        print(f&quot;Wrote {audit_csv_path}&quot;)</span>
+<span class="line">    finally:</span>
+<span class="line">        sf.close()</span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line">if __name__ == &quot;__main__&quot;:</span>
+<span class="line">    main()</span></pre>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  &copy; 2026 shoreroad.ca
+</footer>
+
+<script>
+  function copyCode(btn) {
+    const pre = document.getElementById('codeBlock');
+    const lines = pre.querySelectorAll('.line');
+    const text = Array.from(lines).map(l => l.textContent).join('\n');
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  }
+</script>
+
+</body>
+</html>
